@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layers AutoCAD Conversor</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --emerald-50: #ecfdf5;
+            --emerald-100: #d1fae5;
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --white: #ffffff;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--slate-900);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-logo {
+            background-color: var(--emerald-600);
+            padding: 0.625rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.025em;
+            font-style: italic;
+        }
+
+        .header-subtitle {
+            font-size: 0.625rem;
+            color: var(--emerald-400);
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .tab-switcher {
+            display: flex;
+            background-color: var(--slate-800);
+            padding: 0.25rem;
+            border-radius: 0.75rem;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background-color: var(--emerald-600);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn:not(.active) {
+            color: var(--slate-400);
+            background-color: transparent;
+        }
+
+        .tab-btn:not(.active):hover {
+            color: white;
+        }
+
+        /* Layout principal */
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 140px);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background-color: white;
+            border-right: 1px solid var(--slate-200);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            gap: 1.5rem;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, var(--emerald-50), #d1fae5);
+            padding: 1.25rem;
+            border-radius: 2rem;
+            border: 1px solid var(--emerald-100);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-title {
+            font-size: 0.625rem;
+            font-weight: 900;
+            color: var(--emerald-600);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-style: italic;
+        }
+
+        .info-text {
+            font-size: 0.75rem;
+            color: var(--slate-700);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 0.625rem;
+            font-weight: 900;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0 0.5rem;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .category-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background-color: var(--emerald-50);
+            border-color: var(--emerald-600);
+            color: var(--emerald-700);
+        }
+
+        .category-btn:not(.active) {
+            background-color: white;
+            color: var(--slate-500);
+        }
+
+        .category-btn:not(.active):hover {
+            background-color: var(--slate-50);
+        }
+
+        .plot-settings {
+            padding: 1.25rem;
+            background-color: var(--slate-900);
+            border-radius: 2rem;
+            color: white;
+        }
+
+        .plot-title {
+            font-size: 0.625rem;
+            font-weight: 900;
+            color: var(--emerald-400);
+            text-transform: uppercase;
+            font-style: italic;
+        }
+
+        .scale-selector {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .scale-label {
+            font-size: 0.5625rem;
+            color: var(--slate-400);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        select {
+            background-color: var(--slate-800);
+            color: white;
+            font-size: 1.125rem;
+            font-weight: 900;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--slate-700);
+            outline: none;
+            width: 100%;
+        }
+
+        /* Contenido principal */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .search-bar {
+            background-color: white;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--slate-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 36rem;
+            width: 100%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+        }
+
+        .search-input {
+            width: 100%;
+            padding-left: 3rem;
+            padding-right: 1rem;
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+            background-color: var(--slate-100);
+            border: none;
+            border-radius: 1rem;
+            outline: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+
+        .add-layer-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--emerald-600);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            cursor: pointer;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .add-layer-btn:hover {
+            background-color: var(--emerald-700);
+        }
+
+        /* Tabla de capas */
+        .table-container {
+            flex: 1;
+            overflow: auto;
+            padding: 1.5rem 2.5rem;
+        }
+
+        .layers-table {
+            background-color: white;
+            border-radius: 2.5rem;
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            min-width: 800px;
+        }
+
+        table {
+            width: 100%;
+            text-align: left;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 1.25rem 2rem;
+            font-size: 0.625rem;
+            font-weight: 900;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background-color: var(--slate-50);
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        td {
+            padding: 1.5rem 2rem;
+        }
+
+        tbody tr {
+            border-top: 1px solid var(--slate-100);
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(5, 150, 105, 0.05);
+        }
+
+        .layer-name {
+            color: var(--emerald-700);
+            font-family: ui-monospace, monospace;
+            font-weight: 900;
+            font-size: 0.75rem;
+            background-color: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+        }
+
+        .color-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .color-circle {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--slate-200);
+        }
+
+        .color-name {
+            font-size: 0.6875rem;
+            font-weight: bold;
+            color: var(--slate-600);
+        }
+
+        .weight-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .weight-value {
+            font-size: 1rem;
+            font-family: ui-monospace, monospace;
+            font-weight: 900;
+            color: var(--slate-900);
+            width: 2.5rem;
+            line-height: 1;
+        }
+
+        .weight-bar {
+            height: 0.25rem;
+            background-color: var(--slate-900);
+            border-radius: 9999px;
+            transition: width 0.3s;
+        }
+
+        .line-type {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .line-label {
+            font-size: 0.5625rem;
+            font-weight: bold;
+            color: var(--slate-400);
+            margin-bottom: 0.25rem;
+        }
+
+        .line-visual {
+            height: 0.125rem;
+            width: 3rem;
+        }
+
+        .continuous-line {
+            background-color: var(--slate-300);
+        }
+
+        .hidden-line {
+            border-top: 0.125rem dashed var(--slate-400);
+        }
+
+        .center-line {
+            border-top: 0.125rem dotted var(--slate-400);
+        }
+
+        .layer-desc {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--slate-500);
+            font-style: italic;
+            max-width: 20rem;
+            line-height: 1.5;
+        }
+
+        /* Modal para añadir capa */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--slate-400);
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--slate-600);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--slate-300);
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--slate-900);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--emerald-500);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--slate-200);
+            color: var(--slate-700);
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--slate-300);
+        }
+
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--emerald-600);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--emerald-700);
+        }
+
+        /* Página de nomenclatura */
+        .nomenclature-page {
+            max-width: 72rem;
+            margin: 0 auto;
+            padding: 1.5rem 2.5rem 5rem;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        .nomenclature-page h1 {
+            font-size: 2.25rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-style: italic;
+            letter-spacing: -0.05em;
+            color: var(--slate-900);
+            margin-bottom: 1rem;
+        }
+
+        .nomenclature-page p {
+            color: var(--slate-500);
+            font-weight: 500;
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .benefits-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .benefits-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .benefit-item {
+            background-color: white;
+            border: 1px solid var(--slate-200);
+            padding: 1rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .structure-demo {
+            background-color: var(--slate-900);
+            padding: 2rem;
+            border-radius: 2.5rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            margin: 2rem 0;
+        }
+
+        .structure-code {
+            font-size: 1.875rem;
+            font-family: ui-monospace, monospace;
+            font-weight: 900;
+            color: white;
+            letter-spacing: 0.1em;
+        }
+
+        @media (min-width: 768px) {
+            .structure-code {
+                font-size: 2.25rem;
+            }
+        }
+
+        .example-text {
+            margin-top: 1rem;
+            color: var(--emerald-400);
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .explanation-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .explanation-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-number {
+            width: 2rem;
+            height: 2rem;
+            background-color: var(--emerald-600);
+            color: white;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--emerald-600);
+        }
+
+        .card-subtitle {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .value-item {
+            padding: 0.5rem;
+            background-color: var(--slate-50);
+            border-radius: 0.5rem;
+        }
+
+        .value-item.full {
+            grid-column: span 2;
+            text-align: center;
+            font-weight: 900;
+        }
+
+        .examples-table {
+            background-color: white;
+            border-radius: 1.5rem;
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .examples-header {
+            padding: 1.5rem 2rem;
+            background-color: var(--slate-50);
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .examples-table table {
+            font-size: 0.75rem;
+        }
+
+        .examples-table th {
+            font-size: 0.625rem;
+        }
+
+        .examples-table td {
+            color: var(--emerald-600);
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: white;
+            border-top: 1px solid var(--slate-200);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.625rem;
+            font-weight: bold;
+            color: var(--slate-400);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            flex-shrink: 0;
+        }
+
+        .footer-left {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-right {
+            font-style: italic;
+            color: var(--slate-600);
+        }
+
+        /* Responsividad */
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="header-logo">
+                <i data-lucide="settings-2" width="24" height="24"></i>
+            </div>
+            <div>
+                <h1 class="header-title">Layers AutoCAD Conversor</h1>
+                <p class="header-subtitle">Taller de Lenguaje Arquitectónico II • Grupo 1A • 2026</p>
+            </div>
+        </div>
+        <div class="tab-switcher">
+            <button class="tab-btn active" onclick="switchTab('FILTROS')">Tablas de Capas</button>
+            <button class="tab-btn" onclick="switchTab('NOMENCLATURA')">Nomenclatura</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="info-box">
+                <div class="info-header">
+                    <i data-lucide="info" width="18" height="18"></i>
+                    <span class="info-title">Información</span>
+                </div>
+                <p class="info-text">
+                    Esta herramienta permite gestionar y visualizar capas de AutoCAD según estándares arquitectónicos. 
+                    Filtra por categoría y ajusta la escala de ploteo para obtener los grosores de línea correctos.
+                </p>
+            </div>
+
+            <p class="section-title">Especialidades</p>
+            <div class="category-list">
+                <button class="category-btn active" onclick="setActiveCategory('TODOS')">
+                    <i data-lucide="layers" width="18" height="18"></i>
+                    Todas las Capas
+                </button>
+                <button class="category-btn" onclick="setActiveCategory('ESTRUCTURA')">
+                    <i data-lucide="building-2" width="18" height="18"></i>
+                    Estructura y Muros
+                </button>
+                <button class="category-btn" onclick="setActiveCategory('MOBILIARIO')">
+                    <i data-lucide="armchair" width="18" height="18"></i>
+                    Mobiliario y Equipo
+                </button>
+                <button class="category-btn" onclick="setActiveCategory('JARDINERÍA')">
+                    <i data-lucide="leaf" width="18" height="18"></i>
+                    Jardinería y Paisaje
+                </button>
+                <button class="category-btn" onclick="setActiveCategory('ANOTACIÓN')">
+                    <i data-lucide="type" width="18" height="18"></i>
+                    Texto y Cotas
+                </button>
+            </div>
+
+            <div class="plot-settings">
+                <span class="plot-title">Ajuste de Ploteo</span>
+                <div class="scale-selector">
+                    <span class="scale-label">Escala del Plano</span>
+                    <select id="targetScale" onchange="updateScale()">
+                        <option value="20">1:20</option>
+                        <option value="50" selected>1:50</option>
+                        <option value="75">1:75</option>
+                        <option value="100">1:100</option>
+                        <option value="125">1:125</option>
+                        <option value="200">1:200</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="content">
+            <div class="search-bar">
+                <div class="search-container">
+                    <i data-lucide="search" class="search-icon" width="18" height="18"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Buscar capa (ej. JAR o MURO)..." oninput="handleSearch()">
+                </div>
+                <button class="add-layer-btn" onclick="showAddLayerModal()">
+                    <i data-lucide="plus" width="16" height="16"></i>
+                    Añadir Capa
+                </button>
+            </div>
+
+            <div class="table-container">
+                <!-- Tabla de capas -->
+                <div id="filtersTab" class="layers-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre de Capa</th>
+                                <th>Color</th>
+                                <th>Calidad (mm)</th>
+                                <th style="text-align: center;">Tipo de Línea</th>
+                                <th>Uso Específico</th>
+                                <th style="width: 100px;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="layersTableBody">
+                            <!-- Las capas se insertarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Página de nomenclatura -->
+                <div id="nomenclatureTab" style="display: none;" class="nomenclature-page">
+                    <h1>ANATOMÍA DE LA CAPA - SISTEMA JERÁRQUICO</h1>
+                    <p>Nuestro estándar utiliza una jerarquía de <span style="color: var(--emerald-600); font-weight: bold;">4 bloques</span> que permite el filtrado simultáneo por:</p>
+                    
+                    <div class="benefits-list">
+                        <div class="benefit-item">
+                            <i data-lucide="check-circle-2" width="16" height="16" style="color: var(--emerald-500);"></i>
+                            <span>Disciplina</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i data-lucide="check-circle-2" width="16" height="16" style="color: var(--emerald-500);"></i>
+                            <span>Nivel</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i data-lucide="check-circle-2" width="16" height="16" style="color: var(--emerald-500);"></i>
+                            <span>Tipo de elemento</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i data-lucide="check-circle-2" width="16" height="16" style="color: var(--emerald-500);"></i>
+                            <span>Detalle específico</span>
+                        </div>
+                    </div>
+
+                    <hr style="border-color: var(--slate-200); margin: 2rem 0;">
+
+                    <section>
+                        <h2 style="font-size: 1.5rem; font-weight: 900; text-transform: uppercase; font-style: italic; color: var(--slate-800); margin-bottom: 1.5rem;">ESTRUCTURA DE NOMBRE DE CAPA:</h2>
+                        <div class="structure-demo">
+                            <code class="structure-code">[DISCIPLINA]-[NIVEL]-[ELEMENTO]-[DETALLE]</code>
+                            <p class="example-text">Ejemplo completo: <span style="text-decoration: underline;">A-PB-MURO-CARG</span></p>
+                        </div>
+                    </section>
+
+                    <section class="explanation-grid">
+                        <div class="explanation-card">
+                            <div class="card-header">
+                                <div class="card-number">1</div>
+                                <h3 class="card-title">DISCIPLINA</h3>
+                            </div>
+                            <p class="card-subtitle">Letra que identifica la especialidad</p>
+                            <div class="values-grid">
+                                <div class="value-item">A = ARQUITECTURA</div>
+                                <div class="value-item">L = PAISAJE</div>
+                                <div class="value-item">S = ESTRUCTURA</div>
+                                <div class="value-item">E = ELÉCTRICO</div>
+                                <div class="value-item">M = MECÁNICO</div>
+                                <div class="value-item">P = SANITARIO</div>
+                            </div>
+                        </div>
+
+                        <div class="explanation-card">
+                            <div class="card-header">
+                                <div class="card-number">2</div>
+                                <h3 class="card-title" style="color: var(--slate-800);">NIVEL</h3>
+                            </div>
+                            <p class="card-subtitle">Abreviatura del nivel o planta</p>
+                            <div class="values-grid">
+                                <div class="value-item">PB = PLANTA BAJA</div>
+                                <div class="value-item">PA = PLANTA ALTA</div>
+                                <div class="value-item">AZ = AZOTEA</div>
+                                <div class="value-item">ST = SÓTANO</div>
+                                <div class="value-item full">GR = GENERAL (VARIOS NIVELES)</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="examples-table">
+                        <div class="examples-header">
+                            <h3 style="font-size: 0.875rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate-600);">Ejemplos Completos</h3>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Capa Completa</th>
+                                    <th>Descripción Detallada</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>A-PB-MURO-CARG</td><td>Muro de carga en Planta Baja</td></tr>
+                                <tr><td>A-PA-MURO-DIV</td><td>Muro divisorio en Planta Alta</td></tr>
+                                <tr><td>L-PB-VEGET-ARBOL</td><td>Árbol en Planta Baja (Paisajismo)</td></tr>
+                                <tr><td>S-PB-COLUM-CONC</td><td>Columna de concreto en Planta Baja</td></tr>
+                                <tr><td>E-PB-LUMIN-TECHO</td><td>Luminaria de techo en Planta Baja</td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para añadir capa -->
+    <div id="addLayerModal" class="modal-overlay" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Añadir Nueva Capa</h3>
+                <button class="modal-close" onclick="hideAddLayerModal()">×</button>
+            </div>
+            <form id="layerForm" onsubmit="handleAddLayer(event)">
+                <div class="form-group">
+                    <label class="form-label">Nombre de Capa</label>
+                    <input type="text" class="form-input" id="layerName" required placeholder="Ej: A-PB-MURO-CARG">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Categoría</label>
+                        <select class="form-select" id="layerCategory" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="ESTRUCTURA">Estructura y Muros</option>
+                            <option value="MOBILIARIO">Mobiliario y Equipo</option>
+                            <option value="JARDINERÍA">Jardinería y Paisaje</option>
+                            <option value="ANOTACIÓN">Texto y Cotas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Color</label>
+                        <select class="form-select" id="layerColor" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="1 (Rojo)">1 (Rojo)</option>
+                            <option value="2 (Amarillo)">2 (Amarillo)</option>
+                            <option value="3 (Verde)">3 (Verde)</option>
+                            <option value="4 (Cian)">4 (Cian)</option>
+                            <option value="7 (Blanco)">7 (Blanco)</option>
+                            <option value="8 (Gris)">8 (Gris)</option>
+                            <option value="10 (Rojo Claro)">10 (Rojo Claro)</option>
+                            <option value="12 (Bordó)">12 (Bordó)</option>
+                            <option value="51 (Crema)">51 (Crema)</option>
+                            <option value="71 (Lima)">71 (Lima)</option>
+                            <option value="92 (Verde Claro)">92 (Verde Claro)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Peso de Línea (mm)</label>
+                        <input type="number" class="form-input" id="layerWeight" step="0.01" min="0.01" max="2.0" required placeholder="0.50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Línea</label>
+                        <select class="form-select" id="layerType" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="CONTINUOUS">CONTINUOUS</option>
+                            <option value="HIDDEN">HIDDEN</option>
+                            <option value="CENTER">CENTER</option>
+                            <option value="PHANTOM">PHANTOM</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-input" id="layerDesc" rows="3" required placeholder="Descripción del uso de la capa..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="hideAddLayerModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Añadir Capa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-left">
+            <span id="layerCount">15 Capas Registradas</span>
+        </div>
+        <div class="footer-right">
+            Docente: Sosa Martínez Illyanna • Taller de Lenguaje Arquitectónico II • 2026
+        </div>
+    </footer>
+
+    <script>
+        // Estado de la aplicación
+        const state = {
+            activeTab: "FILTROS",
+            activeCategory: "TODOS",
+            searchQuery: "",
+            targetScale: 50,
+            layersData: [
+                { id: 1, grp: "ESTRUCTURA", name: "A-PB-MURO-CARG", color: "1 (Rojo)", hex: "#FF0000", weight: 0.50, type: "CONTINUOUS", desc: "Muros de carga en Planta Baja" },
+                { id: 2, grp: "ESTRUCTURA", name: "A-PA-MURO-CARG", color: "1 (Rojo)", hex: "#FF0000", weight: 0.50, type: "CONTINUOUS", desc: "Muros de carga en Planta Alta" },
+                { id: 3, grp: "ESTRUCTURA", name: "A-AZ-MURO-PRET", color: "10 (Rojo Claro)", hex: "#FF4D4D", weight: 0.30, type: "CONTINUOUS", desc: "Pretiles y muros de Azotea" },
+                { id: 4, grp: "ESTRUCTURA", name: "A-COLUMNAS", color: "12 (Bordó)", hex: "#8B0000", weight: 0.60, type: "CONTINUOUS", desc: "Columnas estructurales" },
+                { id: 5, grp: "ESTRUCTURA", name: "A-VIGAS-PROY", color: "8 (Gris)", hex: "#808080", weight: 0.13, type: "HIDDEN", desc: "Proyección de vigas/trabes" },
+                { id: 6, grp: "MOBILIARIO", name: "A-MOB-FIJO", color: "2 (Amarillo)", hex: "#FFFF00", weight: 0.25, type: "CONTINUOUS", desc: "Muebles fijos (Cocinas, clósets)" },
+                { id: 7, grp: "MOBILIARIO", name: "A-MOB-MOVL", color: "51 (Crema)", hex: "#FFFACD", weight: 0.15, type: "CONTINUOUS", desc: "Muebles móviles (Camas, sofás)" },
+                { id: 8, grp: "MOBILIARIO", name: "A-SAN-EQUIP", color: "4 (Cian)", hex: "#00FFFF", weight: 0.18, type: "CONTINUOUS", desc: "Equipos de baño y sanitarios" },
+                { id: 9, grp: "JARDINERÍA", name: "L-JAR-ARBOL", color: "3 (Verde)", hex: "#00FF00", weight: 0.25, type: "CONTINUOUS", desc: "Árboles en planta y alzado" },
+                { id: 10, grp: "JARDINERÍA", name: "L-JAR-ARBU", color: "71 (Lima)", hex: "#ADFF2F", weight: 0.15, type: "CONTINUOUS", desc: "Arbustos y plantas ornamentales" },
+                { id: 11, grp: "JARDINERÍA", name: "L-JAR-PAST", color: "92 (Verde Claro)", hex: "#90EE90", weight: 0.05, type: "CONTINUOUS", desc: "Textura de césped / pasto" },
+                { id: 12, grp: "ANOTACIÓN", name: "A-ANOT-EJES", color: "3 (Verde)", hex: "#00FF00", weight: 0.18, type: "CENTER", desc: "Ejes estructurales" },
+                { id: 13, grp: "ANOTACIÓN", name: "A-ANOT-COTA", color: "7 (Blanco)", hex: "#FFFFFF", weight: 0.09, type: "CONTINUOUS", desc: "Cotas generales" },
+                { id: 14, grp: "ANOTACIÓN", name: "A-ANOT-TEXT", color: "7 (Blanco)", hex: "#FFFFFF", weight: 0.15, type: "CONTINUOUS", desc: "Nombres de áreas y textos" },
+                { id: 15, grp: "ANOTACIÓN", name: "A-ANOT-SECC", color: "1 (Rojo)", hex: "#FF0000", weight: 0.35, type: "PHANTOM", desc: "Símbolos de sección y corte" }
+            ]
+        };
+
+        // Mapeo de colores a códigos HEX
+        const colorMap = {
+            "1 (Rojo)": "#FF0000",
+            "2 (Amarillo)": "#FFFF00",
+            "3 (Verde)": "#00FF00",
+            "4 (Cian)": "#00FFFF",
+            "7 (Blanco)": "#FFFFFF",
+            "8 (Gris)": "#808080",
+            "10 (Rojo Claro)": "#FF4D4D",
+            "12 (Bordó)": "#8B0000",
+            "51 (Crema)": "#FFFACD",
+            "71 (Lima)": "#ADFF2F",
+            "92 (Verde Claro)": "#90EE90"
+        };
+
+        // Inicializar Lucide icons
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            renderLayers();
+            updateLayerCount();
+        });
+
+        // Funciones de UI
+        function switchTab(tab) {
+            state.activeTab = tab;
+            
+            // Actualizar botones de pestaña
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(tab === 'FILTROS' ? 'Tablas' : 'Nomenclatura')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Mostrar/ocultar contenido
+            if (tab === 'FILTROS') {
+                document.getElementById('filtersTab').style.display = 'block';
+                document.getElementById('nomenclatureTab').style.display = 'none';
+            } else {
+                document.getElementById('filtersTab').style.display = 'none';
+                document.getElementById('nomenclatureTab').style.display = 'block';
+            }
+        }
+
+        function setActiveCategory(category) {
+            state.activeCategory = category;
+            
+            // Actualizar botones de categoría
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Encontrar y activar el botón correspondiente
+            const categoryTextMap = {
+                'TODOS': 'Todas las Capas',
+                'ESTRUCTURA': 'Estructura y Muros',
+                'MOBILIARIO': 'Mobiliario y Equipo',
+                'JARDINERÍA': 'Jardinería y Paisaje',
+                'ANOTACIÓN': 'Texto y Cotas'
+            };
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (btn.textContent.includes(categoryTextMap[category])) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            renderLayers();
+        }
+
+        function handleSearch() {
+            state.searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            renderLayers();
+        }
+
+        function updateScale() {
+            state.targetScale = parseInt(document.getElementById('targetScale').value);
+            renderLayers();
+        }
+
+        // Función para calcular el factor de peso basado en la escala
+        function getWeightFactor(scale) {
+            if (scale <= 25) return 1.25;
+            if (scale >= 100) return 0.8;
+            return 1.0;
+        }
+
+        // Renderizar capas en la tabla
+        function renderLayers() {
+            const tableBody = document.getElementById('layersTableBody');
+            
+            // Filtrar capas
+            const filteredLayers = state.layersData.filter(layer => {
+                const matchesSearch = layer.name.toLowerCase().includes(state.searchQuery) || 
+                                    layer.desc.toLowerCase().includes(state.searchQuery);
+                const matchesCategory = state.activeCategory === "TODOS" || layer.grp === state.activeCategory;
+                return matchesSearch && matchesCategory;
+            });
+            
+            // Generar filas de tabla
+            tableBody.innerHTML = '';
+            
+            filteredLayers.forEach(layer => {
+                const finalWeight = (layer.weight * getWeightFactor(state.targetScale)).toFixed(2);
+                const weightBarWidth = finalWeight * 50;
+                
+                let lineTypeClass = 'continuous-line';
+                if (layer.type === 'HIDDEN') lineTypeClass = 'hidden-line';
+                if (layer.type === 'CENTER') lineTypeClass = 'center-line';
+                if (layer.type === 'PHANTOM') lineTypeClass = 'center-line';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <code class="layer-name">${layer.name}</code>
+                    </td>
+                    <td>
+                        <div class="color-indicator">
+                            <div class="color-circle" style="background-color: ${layer.hex};"></div>
+                            <span class="color-name">${layer.color}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="weight-display">
+                            <span class="weight-value">${finalWeight}</span>
+                            <div class="weight-bar" style="width: ${weightBarWidth}px;"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="line-type">
+                            <span class="line-label">${layer.type}</span>
+                            <div class="line-visual ${lineTypeClass}"></div>
+                        </div>
+                    </td>
+                    <td class="layer-desc">${layer.desc}</td>
+                    <td>
+                        <button onclick="deleteLayer(${layer.id})" style="background: none; border: none; cursor: pointer; color: #ef4444;" title="Eliminar capa">
+                            <i data-lucide="trash-2" width="16" height="16"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Actualizar iconos después de añadir las filas
+            lucide.createIcons();
+            updateLayerCount();
+        }
+
+        function updateLayerCount() {
+            const filteredLayers = state.layersData.filter(layer => {
+                const matchesSearch = layer.name.toLowerCase().includes(state.searchQuery) || 
+                                    layer.desc.toLowerCase().includes(state.searchQuery);
+                const matchesCategory = state.activeCategory === "TODOS" || layer.grp === state.activeCategory;
+                return matchesSearch && matchesCategory;
+            });
+            
+            document.getElementById('layerCount').textContent = `${state.layersData.length} Capas Registradas`;
+        }
+
+        // Funciones para el modal de añadir capa
+        function showAddLayerModal() {
+            document.getElementById('addLayerModal').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('addLayerModal').classList.add('fade-in');
+            }, 10);
+        }
+
+        function hideAddLayerModal() {
+            document.getElementById('addLayerModal').style.display = 'none';
+            document.getElementById('layerForm').reset();
+        }
+
+        function handleAddLayer(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('layerName').value;
+            const category = document.getElementById('layerCategory').value;
+            const color = document.getElementById('layerColor').value;
+            const weight = parseFloat(document.getElementById('layerWeight').value);
+            const type = document.getElementById('layerType').value;
+            const desc = document.getElementById('layerDesc').value;
+            
+            // Crear nueva capa
+            const newLayer = {
+                id: Date.now(),
+                grp: category,
+                name: name,
+                color: color,
+                hex: colorMap[color] || "#000000",
+                weight: weight,
+                type: type,
+                desc: desc
+            };
+            
+            // Añadir al estado
+            state.layersData.unshift(newLayer);
+            
+            // Ocultar modal
+            hideAddLayerModal();
+            
+            // Renderizar capas actualizadas
+            renderLayers();
+            
+            // Mostrar mensaje de éxito (opcional)
+            alert(`Capa "${name}" añadida exitosamente.`);
+        }
+
+        function deleteLayer(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta capa?')) {
+                state.layersData = state.layersData.filter(layer => layer.id !== id);
+                renderLayers();
+            }
+        }
+    </script>
+</body>
+</html>
